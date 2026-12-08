@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Les tests ne couvrent que processing.py : pas besoin de PyQt5 ni de matplotlib.
+      # opencv-python-headless évite la dépendance à libGL sur le serveur.
+      - name: Installer les dépendances
+        run: pip install numpy opencv-python-headless pytest
+      - name: Lancer les tests
+        run: pytest -q
